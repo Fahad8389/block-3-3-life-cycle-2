@@ -3,6 +3,7 @@
 "use strict";
 const $=s=>document.querySelector(s), stage=$("#stage");
 const LECS=window.WEEK1.lectures;
+const Cloud=window.Cloud;
 const ALL=[]; LECS.forEach(l=>l.questions.forEach(q=>ALL.push(Object.assign({id:l.no+"."+q.n,lec:l.no,lecTitle:l.title},q))));
 const COL={"004":"#4beab0","005":"#f58ba0","006":"#b7a5ff","007":"#ffd27f","014":"#7fd8ff","015":"#ff9a8c","016":"#4beab0"};
 
@@ -16,18 +17,25 @@ const byId=Object.fromEntries(ALL.map(q=>[q.id,q]));
 const isRight=(q,a)=>q.keys.includes(a);
 /* r right, w wrong, s ungraded (short answers, and a pick that is not the paper's key on a disputed question) */
 const grade=(q,a)=>!a?"":a==="seen"?"s":isRight(q,a)?"r":q.kind==="disputed"?"s":"w";
-let S=null; // {set, order:[ids], ans:{id:letter|"seen"}, i}
+let S=null; // {set, order:[ids], ans:{id:letter|"seen"}, i, skip:[ids]}
+/* answers saved in the account fill in anything not answered on this device (not ones being retried) */
+function seed(st){
+  const r=Cloud.remoteAns(), skip=st.skip||[]; let ch=false;
+  st.order.forEach(id=>{const q=byId[id],p=r[id];
+    if(q&&p&&!st.ans[id]&&!skip.includes(id)&&(p==="seen"?q.kind==="short":q.opts.some(o=>o[0]===p))){st.ans[id]=p;ch=true}});
+  return ch;
+}
 
 /* ---------- views ---------- */
 function home(){
   S=null; document.title="Practice · Block 3.3";
   const rows=LECS.map(l=>{
-    const st=store.get(KEY(l.no)); const done=st?Object.keys(st.ans).length:0, n=l.questions.length;
+    const st=store.get(KEY(l.no)), rem=Cloud.remoteAns(); const done=l.questions.filter(q=>{const id=l.no+"."+q.n;return (st&&st.ans[id])||rem[id]}).length, n=l.questions.length;
     return `<button class="set" data-set="${l.no}" style="--c:${COL[l.no]||"#ffd27f"}">
       <span class="no">${l.no}</span>
       <span><b>${l.title}</b><small>${n} questions${done?` · ${done} done`:""}</small><span class="bar"><i style="width:${Math.round(done/n*100)}%"></i></span></span>
       <span class="go">${done&&done<n?"Resume":done?"Again":"Start"} →</span></button>`}).join("");
-  const sa=store.get(KEY("all")), dn=sa?Object.keys(sa.ans).length:0;
+  const sa=store.get(KEY("all")), remA=Cloud.remoteAns(), dn=ALL.filter(q=>(sa&&sa.ans[q.id])||remA[q.id]).length;
   stage.innerHTML=`
    <span class="chip">Week 1 · Growth & Nutrition</span>
    <h1 class="big">Answer cold. Then see why.</h1>
@@ -50,7 +58,7 @@ function start(set,fresh,only){
     const base=only||pool.map(q=>q.id);
     st={set,order:store.get("b33.shuffle")!==false?shuffle(base):base,ans:{},i:0};
   }
-  S=st; S.set=set; save(); document.title=titleOf(set)+" · Practice";
+  S=st; S.set=set; seed(S); save(); document.title=titleOf(set)+" · Practice";
   S.i=Math.min(S.i||0,S.order.length-1);
   render();
 }
@@ -107,7 +115,7 @@ function render(){
   $("#next").addEventListener("click",()=>last?finish():go(S.i+1));
   const cur=stage.querySelector(".dot.cur"); if(cur&&cur.scrollIntoView&&0) cur.scrollIntoView({block:"nearest"});
 }
-function answer(l){const q=byId[S.order[S.i]]; if(S.ans[q.id]) return; S.ans[q.id]=l; save(); render(); const r=stage.querySelector(".result"); if(r&&r.scrollIntoView) r.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function answer(l){const q=byId[S.order[S.i]]; if(S.ans[q.id]) return; S.ans[q.id]=l; if(S.skip) S.skip=S.skip.filter(x=>x!==q.id); save(); Cloud.record(q.id,l,grade(q,l)==="r"); render(); const r=stage.querySelector(".result"); if(r&&r.scrollIntoView) r.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function go(k){if(k<0||k>=S.order.length)return;S.i=k;save();render();window.scrollTo({top:0})}
 
 function finish(){
@@ -137,7 +145,7 @@ function finish(){
   const m=$("#retry"); if(m) m.addEventListener("click",()=>{ // retry set: same pool, only the missed, saved under the same key
     const keep=Object.assign({},S.ans); missed.forEach(id=>delete keep[id]);
     S.order=store.get("b33.shuffle")!==false?shuffle(missed.concat(S.order.filter(id=>!missed.includes(id)))):missed.concat(S.order.filter(id=>!missed.includes(id)));
-    S.ans=keep; S.i=0; save(); render(); window.scrollTo({top:0});
+    S.ans=keep; S.skip=(S.skip||[]).concat(missed); S.i=0; save(); render(); window.scrollTo({top:0});
   });
   const b=$("#back"); if(b) b.addEventListener("click",()=>{S.i=S.order.indexOf(unans[0]);save();render();window.scrollTo({top:0})});
   $("#again").addEventListener("click",()=>{store.del(KEY(S.set));start(S.set,true)});
@@ -152,6 +160,16 @@ document.addEventListener("keydown",e=>{
   else if(k==="ArrowRight"||k==="Enter"){ if(S.ans[q.id]||k==="ArrowRight"){e.preventDefault();const nx=$("#next");nx&&nx.click()} else if(q.kind==="short"){const r=$("#reveal");r&&r.click()} }
   else if(k==="ArrowLeft"){const p=$("#prev");p&&!p.disabled&&p.click()}
 });
+
+/* every answer on this device, handed to the account when someone signs in */
+Cloud.collect=function(){const m={};
+  [...LECS.map(l=>l.no),"all"].forEach(set=>{const st=store.get(KEY(set)); if(!st||!st.ans) return;
+    Object.keys(st.ans).forEach(id=>{const q=byId[id]; if(!q) return; const pk=st.ans[id], ok=grade(q,pk)==="r"; if(!m[id]||(ok&&!m[id].ok)) m[id]={q:id,pick:pk,ok}})});
+  return Object.values(m)};
+/* signing in or out, or answers arriving from another device: refresh what is on screen */
+Cloud.onChange(t=>{ if(t!=="data"||!window.__routed) return;
+  if(S){ if(stage.querySelector(".qcard")){seed(S);save();render()} }
+  else if(!PRAC.hidden) home(); });
 
 /* router: only plain #names, so it works inside the artifact viewer */
 const HOME=$("#homeView"), PRAC=$("#practiceView"), DLG=$("#dlg");
@@ -169,7 +187,7 @@ try{history.scrollRestoration="manual"}catch(e){}
 window.addEventListener("pageshow",e=>{if(e.persisted)route()});
 /* a tab reopened on a stale section address (#weeks, #updates...) still opens at the top; practice addresses are kept */
 {const first=location.hash.slice(1); if(first&&!/^(set-(all|\d{3})|practice)$/.test(first)){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
-route();
+route(); window.__routed=true;
 if(!location.hash) window.scrollTo(0,0);
 window.addEventListener("load",()=>{if(!location.hash) window.scrollTo(0,0)});
 })();

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -170,9 +170,11 @@
       <a href="#weeks">Weeks</a>
       <a href="#exams">Exams</a>
       <a href="#practice">Practice</a>
+      <a href="#board">Leaderboard</a>
       <a href="#updates">Updates</a>
     </nav>
     <span class="spacer"></span>
+    <button class="btn acct-btn" type="button" data-acct hidden></button>
     <a class="btn hide-s" href="#updates">What is new</a>
     <button class="btn dark" data-open="1">Open Week 1</button>
   </header>
@@ -254,12 +256,44 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <section id="board">
+    <div class="sec-head">
+      <h2>Leaderboard</h2>
+      <p>Ranked by different questions answered right. It is here for fun and courage, nobody is graded and nothing is locked.</p>
+    </div>
+    <div class="boardbox">
+      <div class="btabs" id="boardTabs">
+        <div role="tablist" aria-label="Leaderboard range">
+          <button type="button" role="tab" data-range="week" aria-selected="true">This week</button>
+          <button type="button" role="tab" data-range="all" aria-selected="false">All time</button>
+        </div>
+        <button type="button" class="btn" id="boardRefresh">Refresh</button>
+      </div>
+      <div id="boardMe" aria-live="polite"></div>
+      <div id="boardList" aria-live="polite"></div>
+      <div class="join" id="boardJoin">
+        <b>Want your name here?</b>
+        <span>Save your progress with a name and an ID. It takes ten seconds and it is optional.</span>
+        <button type="button" class="btn dark" id="boardJoinBtn">Save my progress</button>
+      </div>
+    </div>
+  </section>
+
   <section id="updates">
     <div class="sec-head">
       <h2>Update log</h2>
       <p>Each week this page gets the new week opened plus one new feature. This is where it is written down.</p>
     </div>
     <div class="log">
+      <article class="note">
+        <span class="v">v0.3 · 25 Dec 2026</span>
+        <h3>Accounts and leaderboard</h3>
+        <ul>
+          <li>Optional: save your progress with a name and an ID</li>
+          <li>Your answers follow you to any phone or laptop</li>
+          <li>A friendly leaderboard, this week and all time</li>
+        </ul>
+      </article>
       <article class="note">
         <span class="v">v0.2 · 24 Dec 2026</span>
         <h3>Practice mode</h3>
@@ -317,13 +351,16 @@
       <a class="logo" href="#top" aria-label="Block 3.3 home">3.3</a>
       <div class="crumb"><a href="#weeks">Weeks</a><span aria-hidden="true">/</span><span>Week 1 practice</span></div>
       <span class="spacer"></span>
+      <button class="btn acct-btn" type="button" data-acct hidden></button>
       <a class="btn hide-s" href="#weeks">Back to the weeks</a>
     </header>
     <main class="stage" id="stage" aria-live="polite"></main>
   </div>
 </div>
 
-<script src="week1.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="week1.js?v=5"></script>
+<script src="cloud.js?v=5"></script>
 <script>
 /* ---- data: flip live to true the day a week is built ---- */
 const WEEKS=[
@@ -401,6 +438,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if
 $("#dx").addEventListener("click",()=>dlg.close());
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 </script>
-<script src="practice.js?v=4"></script>
+<script src="practice.js?v=5"></script>
+<script src="account.js?v=5"></script>
 </body>
 </html>
