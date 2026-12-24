@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block 3.3 · Life Cycle 2</title>
+<meta name="claude:search" content="A cel shaded, comic style study hub for one medical school block. Ten weekly cards with hand drawn icons, the finished weeks open and the rest marked coming soon. Opening a week lists its lectures, and practice mode quizzes you on past paper questions with the key and reasoning after each answer. Similar to a weekly course site or flashcard quiz app.">
+<meta name="description" content="Block 3.3 Life Cycle 2 for the whole batch: every lecture and its past paper questions, opened one week at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- hand drawn wobble + the ten week icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+    </filter>
+  </defs>
+
+  <!-- 1 Growth and Nutrition: sprout in a pot next to a ruler -->
+  <symbol id="ic1" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="70" y="12" width="17" height="74" rx="3" fill="#ffd27f"/>
+    <path d="M70 26h8M70 38h11M70 50h8M70 62h11M70 74h8" fill="none" stroke-width="3"/>
+    <path d="M45 68C45 56 45 44 47 32" fill="none" stroke-width="4.5"/>
+    <path d="M46 44C30 46 19 36 19 23C34 21 47 29 46 44Z" fill="#4beab0"/>
+    <path d="M47 35C60 35 68 27 68 14C54 14 45 23 47 35Z" fill="#4beab0"/>
+    <path d="M44 41C34 41 27 36 24 29C34 31 42 34 44 41Z" fill="#1fbf8a" stroke="none"/>
+    <path d="M48 31C56 30 62 25 64 19C56 21 50 24 48 31Z" fill="#1fbf8a" stroke="none"/>
+    <path d="M27 70H63L58 94H32Z" fill="#f58ba0"/>
+    <path d="M52 73H60L56 91H49Z" fill="#d9607c" stroke="none"/>
+    <rect x="24" y="63" width="43" height="10" rx="3.5" fill="#f58ba0"/>
+    <path d="M30 66.5H44" stroke="#fff" stroke-width="3" fill="none"/>
+  </g></symbol>
+
+  <!-- 2 Respiratory and Immune: lungs with a shield -->
+  <symbol id="ic2" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="45" y="10" width="10" height="38" rx="4.5" fill="#ffd8b5"/>
+    <path d="M43 30C30 30 15 52 14 74C14 84 22 88 31 85C40 82 44 74 44 64Z" fill="#f58ba0"/>
+    <path d="M57 30C70 30 85 52 86 74C86 84 78 88 69 85C60 82 56 74 56 64Z" fill="#f58ba0"/>
+    <path d="M38 42C34 50 34 62 35 72C39 70 41 66 41 60Z" fill="#d9607c" stroke="none"/>
+    <path d="M62 42C66 50 66 62 65 72C61 70 59 66 59 60Z" fill="#d9607c" stroke="none"/>
+    <path d="M47 48C44 52 40 54 36 60M53 48C56 52 60 54 64 60" fill="none" stroke-width="3.5"/>
+    <path d="M50 60L64 65V76C64 85 57 90 50 94C43 90 36 85 36 76V65Z" fill="#4beab0"/>
+    <path d="M50 62V90C44 87 39 83 39 76V67Z" fill="#1fbf8a" stroke="none"/>
+    <path d="M43 77l5 5 9-10" fill="none" stroke-width="4"/>
+  </g></symbol>
+
+  <!-- 3 Infections and Chromosomal: a cheeky germ and an X chromosome -->
+  <symbol id="ic3" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(-3 -5) scale(.9)">
+      <g id="sp"><path d="M50 30V12"/><circle cx="50" cy="10" r="5" fill="#ffd27f"/></g>
+      <use href="#sp" transform="rotate(45 50 50)"/><use href="#sp" transform="rotate(90 50 50)"/><use href="#sp" transform="rotate(135 50 50)"/>
+      <use href="#sp" transform="rotate(180 50 50)"/><use href="#sp" transform="rotate(225 50 50)"/><use href="#sp" transform="rotate(270 50 50)"/><use href="#sp" transform="rotate(315 50 50)"/>
+      <circle cx="50" cy="50" r="27" fill="#b7a5ff"/>
+      <path d="M73 38A27 27 0 0 1 38 74A21 21 0 0 0 73 38Z" fill="#8c78e6" stroke="none"/>
+      <circle cx="41" cy="46" r="4" fill="#1a1a1a" stroke="none"/><circle cx="59" cy="46" r="4" fill="#1a1a1a" stroke="none"/>
+      <circle cx="35" cy="57" r="4.5" fill="#f58ba0" stroke="none"/><circle cx="65" cy="57" r="4.5" fill="#f58ba0" stroke="none"/>
+      <path d="M43 58Q50 66 57 58" fill="none"/>
+    </g>
+    <g transform="translate(80 80)">
+      <rect x="-5" y="-15" width="10" height="30" rx="5" fill="#ffd27f" transform="rotate(32)"/>
+      <rect x="-5" y="-15" width="10" height="30" rx="5" fill="#ffd27f" transform="rotate(-32)"/>
+      <circle r="3" fill="#f0a93f" stroke="none"/>
+    </g>
+  </g></symbol>
+
+  <!-- 4 Heart and Blood: heart with a heartbeat line and a drop -->
+  <symbol id="ic4" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(0 8) scale(.94 .94)">
+      <path d="M50 88C20 66 8 48 15 31C22 17 41 17 50 31C59 17 78 17 85 31C92 48 80 66 50 88Z" fill="#ff7a6b"/>
+      <path d="M50 82C70 67 81 52 79 39C75 54 63 69 50 82Z" fill="#d9503f" stroke="none"/>
+      <path d="M23 35C25 29 30 27 35 29" fill="none" stroke="#fff" stroke-width="4"/>
+      <path d="M12 54H32L39 41L48 69L57 47L61 54H88" fill="none" stroke-width="9"/>
+      <path d="M12 54H32L39 41L48 69L57 47L61 54H88" fill="none" stroke="#fff" stroke-width="3.5"/>
+    </g>
+    <path d="M84 4C90 14 94 18 94 24A10 10 0 0 1 74 24C74 18 78 14 84 4Z" fill="#7fd8ff"/>
+    <path d="M80 22C80 25 82 27 84 27" fill="none" stroke="#fff" stroke-width="2.5"/>
+  </g></symbol>
+
+  <!-- 5 The Newborn: a baby face with a pacifier -->
+  <symbol id="ic5" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="20" cy="56" r="8" fill="#ffd8b5"/><circle cx="80" cy="56" r="8" fill="#ffd8b5"/>
+    <circle cx="50" cy="54" r="31" fill="#ffd8b5"/>
+    <path d="M77 40A31 31 0 0 1 40 84A25 25 0 0 0 77 40Z" fill="#f0b58a" stroke="none"/>
+    <path d="M42 26C38 12 56 8 59 19C61 27 52 29 50 24" fill="none" stroke-width="4"/>
+    <path d="M32 51Q37 57 43 51M57 51Q63 57 68 51" fill="none"/>
+    <circle cx="30" cy="64" r="5" fill="#f58ba0" stroke="none"/><circle cx="70" cy="64" r="5" fill="#f58ba0" stroke="none"/>
+    <circle cx="50" cy="84" r="6.5" fill="none" stroke-width="4"/>
+    <ellipse cx="50" cy="69" rx="15" ry="9" fill="#4beab0"/>
+    <path d="M36 72Q50 80 64 72Q60 77 50 78Q40 77 36 72Z" fill="#1fbf8a" stroke="none"/>
+    <circle cx="50" cy="69" r="3.8" fill="#fff"/>
+  </g></symbol>
+
+  <!-- 6 Brain and Child Behavior: brain with sparkles -->
+  <symbol id="ic6" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 24C40 14 25 19 24 31C13 33 11 47 19 53C13 62 20 74 31 73C35 82 47 82 50 75C53 82 65 82 69 73C80 74 87 62 81 53C89 47 87 33 76 31C75 19 60 14 50 24Z" fill="#f58ba0"/>
+    <path d="M77 58C80 68 73 76 67 73C63 77 57 77 53 74C60 72 72 69 77 58Z" fill="#d9607c" stroke="none"/>
+    <path d="M50 25C45 35 55 42 50 50C45 58 55 66 50 75" fill="none"/>
+    <path d="M31 41C38 38 40 45 35 49M69 41C62 38 60 45 65 49M32 62C38 59 43 63 41 68M68 62C62 59 57 63 59 68" fill="none" stroke-width="3"/>
+    <g fill="#ffd27f"><path id="st" d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10Z" transform="translate(14 14)"/>
+    <use href="#st" transform="translate(74 0) scale(.8)"/><use href="#st" transform="translate(80 84) scale(.65)"/></g>
+  </g></symbol>
+
+  <!-- 7 Kidney and Endocrine: a kidney and a hormone drop -->
+  <symbol id="ic7" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62 14C84 14 92 38 84 58C77 75 62 88 48 85C36 83 35 71 44 65C50 61 50 53 44 47C34 39 36 23 47 17C51 14 56 14 62 14Z" fill="#ff7a6b"/>
+    <path d="M82 44C82 62 70 78 52 84C65 75 75 61 82 44Z" fill="#d9503f" stroke="none"/>
+    <path d="M41 55C32 62 33 78 27 92" fill="none" stroke-width="9"/>
+    <path d="M41 55C32 62 33 78 27 92" fill="none" stroke="#ffd27f" stroke-width="3.5"/>
+    <path d="M54 26C62 24 70 28 72 34" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M22 8C28 18 33 23 33 29A11 11 0 0 1 11 29C11 23 16 18 22 8Z" fill="#b7a5ff"/>
+    <path d="M16 28C16 31 18 33 21 33" fill="none" stroke="#fff" stroke-width="2.5"/>
+  </g></symbol>
+
+  <!-- 8 Pediatric Surgical Disease (I): scalpel -->
+  <symbol id="ic8" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-32 50 55)">
+      <rect x="6" y="46" width="52" height="18" rx="7" fill="#4beab0"/>
+      <rect x="9" y="57" width="46" height="5" rx="2.5" fill="#1fbf8a" stroke="none"/>
+      <path d="M20 46V64M28 46V64M36 46V64" fill="none" stroke-width="3"/>
+      <path d="M58 48H68C82 48 93 54 96 56C92 59 80 64 68 64H58Z" fill="#e8f4f8"/>
+      <path d="M60 57H94C90 60 80 64 68 64H60Z" fill="#b8d0da" stroke="none"/>
+    </g>
+    <path d="M78 8Q78 20 90 20Q78 20 78 32Q78 20 66 20Q78 20 78 8Z" fill="#ffd27f"/>
+    <path d="M16 22v12M10 28h12" fill="none" stroke="#f58ba0" stroke-width="4"/>
+  </g></symbol>
+
+  <!-- 9 Pediatric Surgical Disease (II): a plaster with a heart -->
+  <symbol id="ic9" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-32 50 55)">
+      <rect x="5" y="38" width="90" height="34" rx="17" fill="#ffd27f"/>
+      <rect x="11" y="62" width="78" height="6" rx="3" fill="#f0a93f" stroke="none"/>
+      <rect x="34" y="38" width="32" height="34" fill="#fff3d6"/>
+      <g fill="#1a1a1a" stroke="none"><circle cx="43" cy="47" r="1.8"/><circle cx="57" cy="47" r="1.8"/><circle cx="50" cy="55" r="1.8"/><circle cx="43" cy="63" r="1.8"/><circle cx="57" cy="63" r="1.8"/>
+      <circle cx="16" cy="55" r="1.8"/><circle cx="24" cy="49" r="1.8"/><circle cx="24" cy="61" r="1.8"/><circle cx="84" cy="55" r="1.8"/><circle cx="76" cy="49" r="1.8"/><circle cx="76" cy="61" r="1.8"/></g>
+    </g>
+    <path d="M78 18C70 12 66 6 70 3C73 0 77 3 78 6C79 3 83 0 86 3C90 6 86 12 78 18Z" fill="#f58ba0" transform="translate(-2 2)"/>
+    <path d="M18 80Q18 88 26 88Q18 88 18 96Q18 88 10 88Q18 88 18 80Z" fill="#fff"/>
+  </g></symbol>
+
+  <!-- 10 Assessment Week: clipboard, checks and a pencil -->
+  <symbol id="ic10" viewBox="0 0 100 100"><g filter="url(#wob)" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="12" y="14" width="58" height="78" rx="8" fill="#7fd8ff"/>
+    <rect x="19" y="24" width="44" height="62" rx="3" fill="#fff"/>
+    <rect x="27" y="7" width="28" height="15" rx="5" fill="#ffd27f"/>
+    <path d="M25 40l4 4 7-8M25 56l4 4 7-8M25 72l4 4 7-8" fill="none" stroke="#1fbf8a" stroke-width="4"/>
+    <path d="M43 40H57M43 56H57M43 72H52" fill="none" stroke-width="3"/>
+    <g transform="rotate(28 82 58)">
+      <rect x="75" y="26" width="14" height="10" rx="2" fill="#f58ba0"/>
+      <rect x="75" y="36" width="14" height="38" fill="#ffd27f"/>
+      <path d="M75 74L82 92L89 74Z" fill="#ffd8b5"/>
+      <path d="M79.5 85L82 92L84.5 85Z" fill="#1a1a1a" stroke="none"/>
+      <path d="M82 36V74" fill="none" stroke-width="2.5"/>
+    </g>
+  </g></symbol>
+
+  <symbol id="lock" viewBox="0 0 24 24"><g fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffd27f"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+</svg>
+
+<div id="homeView">
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#top" aria-label="Block 3.3 home">3.3</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#weeks">Weeks</a>
+      <a href="#exams">Exams</a>
+      <a href="#practice">Practice</a>
+      <a href="#updates">Updates</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn hide-s" href="#updates">What is new</a>
+    <button class="btn dark" data-open="1">Open Week 1</button>
+  </header>
+
+  <div class="hero" id="top">
+    <div>
+      <span class="chip">Block 3.3 · Life Cycle 2 · Pediatrics</span>
+      <h1>One block. <em>One week</em> at a time.</h1>
+      <p class="lead">Every lecture of the block with the past paper questions behind it, built for the whole batch. A new week opens when its lectures have been taught, and the site gets a new feature with it.</p>
+      <div class="cta">
+        <button class="btn dark" data-open="1">Open Week 1</button>
+        <a class="btn" href="#weeks">See all 10 weeks</a>
+      </div>
+    </div>
+
+    <div class="art" role="img" aria-label="Illustration: a window with a growth chart, a stethoscope and a Week 1 live badge">
+      <svg viewBox="0 0 600 480" stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round">
+        <g filter="url(#wob)">
+          <!-- window -->
+          <rect x="60" y="50" width="400" height="290" rx="10" fill="#c9f8ff" stroke-width="5"/>
+          <path d="M60 92H460" fill="none" stroke-width="5"/>
+          <path d="M84 71l12 12M96 71L84 83" fill="none" stroke-width="5"/>
+          <rect x="130" y="64" width="40" height="14" rx="4" fill="#fff" stroke-width="4"/>
+          <!-- growth chart -->
+          <path d="M104 306V124M104 306H428" fill="none" stroke-width="5"/>
+          <path d="M104 290C170 280 230 240 290 200C340 168 380 150 424 140" fill="none" stroke-width="4" stroke-dasharray="2 12"/>
+          <path d="M104 296C170 292 230 268 290 240C340 216 380 200 424 192" fill="none" stroke-width="4" stroke-dasharray="2 12"/>
+          <path d="M104 286C150 270 200 230 250 190C290 160 340 120 424 100" fill="none" stroke="#1a1a1a" stroke-width="12"/>
+          <path d="M104 286C150 270 200 230 250 190C290 160 340 120 424 100" fill="none" stroke="#4beab0" stroke-width="6"/>
+          <g fill="#fff" stroke-width="4"><circle cx="150" cy="262" r="9"/><circle cx="250" cy="190" r="9"/><circle cx="340" cy="132" r="9"/></g>
+          <!-- sprout frame -->
+          <rect x="360" y="206" width="128" height="116" rx="6" fill="#ffd27f" stroke-width="5"/>
+          <use href="#ic1" x="372" y="212" width="104" height="104"/>
+          <!-- check -->
+          <circle cx="210" cy="210" r="0"/>
+          <!-- stethoscope tube -->
+          <path d="M150 440C70 430 40 330 130 300C190 280 210 360 250 400C290 440 380 450 450 380C500 330 520 250 560 190" fill="none" stroke="#1a1a1a" stroke-width="26"/>
+          <path d="M150 440C70 430 40 330 130 300C190 280 210 360 250 400C290 440 380 450 450 380C500 330 520 250 560 190" fill="none" stroke="#f58ba0" stroke-width="17"/>
+          <path d="M150 440C70 430 40 330 130 300" fill="none" stroke="#d9607c" stroke-width="5" opacity=".55"/>
+          <!-- ear tips and chest piece -->
+          <circle cx="560" cy="182" r="14" fill="#ffd27f" stroke-width="5"/>
+          <circle cx="156" cy="440" r="34" fill="#e8f4f8" stroke-width="5"/>
+          <circle cx="156" cy="440" r="19" fill="#b8d0da" stroke-width="4"/>
+          <path d="M142 432Q148 424 158 424" fill="none" stroke="#fff" stroke-width="4"/>
+          <!-- bubble -->
+          <path d="M520 70h72a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12h-40l-20 20v-20h-12a12 12 0 0 1-12-12V82a12 12 0 0 1 12-12Z" fill="#b7a5ff" stroke-width="5" transform="translate(-72 -20)"/>
+          <text x="476" y="82" fill="#1a1a1a" stroke="none" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="22" text-anchor="middle">Week</text>
+          <text x="476" y="108" fill="#1a1a1a" stroke="none" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" text-anchor="middle">one!</text>
+          <!-- sparkles -->
+          <g fill="#ffd27f" stroke-width="4"><path d="M30 190Q30 210 50 210Q30 210 30 230Q30 210 10 210Q30 210 30 190Z"/><path d="M540 330Q540 344 554 344Q540 344 540 358Q540 344 526 344Q540 344 540 330Z"/></g>
+        </g>
+        <!-- live badge -->
+        <g transform="translate(262 330) rotate(-3)">
+          <rect x="0" y="0" width="210" height="104" rx="16" fill="#fffdf6" stroke-width="5"/>
+          <rect x="6" y="6" width="210" height="104" rx="16" fill="none" stroke="none"/>
+          <circle cx="30" cy="30" r="9" fill="#4beab0" stroke-width="4"/>
+          <text x="48" y="37" fill="#1a1a1a" stroke="none" font-family="Figtree,sans-serif" font-weight="700" font-size="20">LIVE NOW</text>
+          <text x="105" y="76" fill="#1a1a1a" stroke="none" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="30" text-anchor="middle">Week 1 of 10</text>
+          <g fill="#1a1a1a" stroke="none"><circle cx="30" cy="94" r="0"/></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="strip" id="exams">
+  <div class="wrap">
+    <div class="count"><span id="days">...</span><small>days to the midblock</small></div>
+    <div class="exams" id="examList"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="weeks">
+    <div class="sec-head">
+      <h2>The ten weeks</h2>
+      <p>One icon per week. Opened weeks are in colour. The rest stay greyed out until their lectures have been taught.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="updates">
+    <div class="sec-head">
+      <h2>Update log</h2>
+      <p>Each week this page gets the new week opened plus one new feature. This is where it is written down.</p>
+    </div>
+    <div class="log">
+      <article class="note">
+        <span class="v">v0.2 · 24 Dec 2026</span>
+        <h3>Practice mode</h3>
+        <ul>
+          <li>Answer cold, then see the key and the reasoning</li>
+          <li>Practice one lecture or all 167 questions, shuffled or in order</li>
+          <li>Progress saves on your device, retry only the ones you missed</li>
+        </ul>
+      </article>
+      <article class="note">
+        <span class="v">v0.1 · 24 Dec 2026</span>
+        <h3>The first drop</h3>
+        <ul>
+          <li>Home page with the ten week icons</li>
+          <li>Week 1 opened with its lecture list and question counts</li>
+          <li>Exam dates and the midblock countdown</li>
+        </ul>
+      </article>
+      <article class="note next">
+        <span class="v" style="background:var(--yel)">Next</span>
+        <h3>Coming with Week 2</h3>
+        <p style="margin:0">Week 2 opens on 27 Dec. The next feature gets announced here the day it lands.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="padding:22px 0 0">
+      <span>Block 3.3 Life Cycle 2 · 20 Dec 2026 to 18 Mar 2027</span>
+      <span>Built week by week for the batch</span>
+    </div>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dh" id="dh">
+    <div class="ico"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ic1"/></svg></div>
+    <div><small id="dsub"></small><h2 id="dtitle"></h2></div>
+    <button class="x" id="dx" aria-label="Close">×</button>
+  </div>
+  <div class="dbody">
+    <div class="tally" id="tally"></div>
+    <div id="lecs"></div>
+    <div class="foot">
+      <a class="btn dark" href="#set-all">Practice all of Week 1</a>
+      <span>Or tap a lecture's question count to practice just that one.</span>
+    </div>
+  </div>
+</dialog>
+</div>
+
+<div id="practiceView" hidden>
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#top" aria-label="Block 3.3 home">3.3</a>
+      <div class="crumb"><a href="#weeks">Weeks</a><span aria-hidden="true">/</span><span>Week 1 practice</span></div>
+      <span class="spacer"></span>
+      <a class="btn hide-s" href="#weeks">Back to the weeks</a>
+    </header>
+    <main class="stage" id="stage" aria-live="polite"></main>
+  </div>
+</div>
+
+<script src="week1.js"></script>
+<script>
+/* ---- data: flip live to true the day a week is built ---- */
+const WEEKS=[
+ {n:1, t:"Growth & Nutrition",              d:"20 to 24 Dec", open:"Sun 20 Dec", c:"#4beab0", live:true},
+ {n:2, t:"Respiratory Tract & Immune System",d:"27 to 31 Dec", open:"Sun 27 Dec", c:"#f58ba0"},
+ {n:3, t:"Infections & Chromosomal Disorders",d:"3 to 7 Jan",  open:"Sun 3 Jan",  c:"#b7a5ff"},
+ {n:4, t:"Heart & Blood",                   d:"17 to 21 Jan", open:"Sun 17 Jan", c:"#ff9a8c"},
+ {n:5, t:"The Newborn",                     d:"24 to 28 Jan", open:"Sun 24 Jan", c:"#ffd27f"},
+ {n:6, t:"Brain & Child Behavior",          d:"31 Jan to 4 Feb", open:"Sun 31 Jan", c:"#f7a3b5"},
+ {n:7, t:"Kidney & Endocrine System",       d:"7 to 11 Feb",  open:"Sun 7 Feb",  c:"#7fd8ff"},
+ {n:8, t:"Pediatric Surgical Disease I",    d:"14 to 18 Feb", open:"Sun 14 Feb", c:"#4beab0"},
+ {n:9, t:"Pediatric Surgical Disease II",   d:"21 to 25 Feb", open:"Sun 21 Feb", c:"#ffd27f"},
+ {n:10,t:"Assessment Week",                 d:"14 to 18 Mar", open:"Sun 14 Mar", c:"#b7a5ff"}
+];
+/* week 1 lectures: counts come from the Collection party file, verified against the question bank */
+const W1=[
+ {no:"001",t:"Introduction to Block 3.3",   who:"Dr Khalid Al Noaim", when:"Sun 20 Dec"},
+ {no:"002",t:"Introduction to Pediatrics",  who:"Dr Khalid Al Noaim", when:"Sun 20 Dec"},
+ {no:"004",t:"Viral Gastroenteritis & Poliomyelitis", who:"Dr Rabab Majzoub", when:"Mon 21 Dec", q:33, p:23},
+ {no:"005",t:"Respiratory infections in children",    who:"Dr Rabab Majzoub", when:"Mon 21 Dec", q:25, p:17},
+ {no:"006",t:"Developmental delay",         who:"Dr Rabab Majzoub",   when:"Mon 21 Dec", q:23, p:19},
+ {no:"007",t:"PL1: Child with cholestasis", who:"Dr Rabab Majzoub",   when:"Mon 21 Dec", q:14, p:10},
+ {no:"014",t:"Physiology of Growth",        who:"Dr Khalid Al Noaim", when:"Thu 24 Dec", q:22, p:18},
+ {no:"015",t:"Growth & Development",        who:"Dr Khalid Al Noaim", when:"Thu 24 Dec", q:31, p:28},
+ {no:"016",t:"Short Stature",               who:"Dr Khalid Al Noaim", when:"Thu 24 Dec", q:19, p:13},
+ {no:"017",t:"Growth Charts",               who:"Dr Khalid Al Noaim", when:"Thu 24 Dec"}
+];
+const EXAMS=[
+ {t:"Midblock written", d:"Mon 25 Jan, 6 to 7 PM", c:"#ffd27f"},
+ {t:"OSPE",             d:"Mon 15 Mar, 6 to 7 PM", c:"#f58ba0"},
+ {t:"Block final",      d:"Wed 17 Mar, 6 to 9 PM", c:"#4beab0"}
+];
+
+const $=s=>document.querySelector(s);
+
+/* exams + countdown */
+$("#examList").innerHTML=EXAMS.map(e=>`<div class="exam" style="--c:${e.c}"><b>${e.t}</b><span>${e.d}</span></div>`).join("");
+const left=Math.ceil((new Date(2027,0,25,18,0)-new Date())/864e5);
+$("#days").textContent=left>0?left:"0";
+
+/* week cards */
+$("#grid").innerHTML=WEEKS.map(w=>`
+ <article class="card ${w.live?"live":"soon"}" style="--c:${w.c}" data-w="${w.n}" aria-label="Week ${w.n}, ${w.t}${w.live?"":", coming soon"}">
+  ${w.live?'<span class="sticker live">LIVE</span>':'<span class="sticker">Coming soon</span>'}
+  <div class="wk">WEEK ${w.n}</div>
+  <div class="plate"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ic${w.n}"/></svg></div>
+  <h3>${w.t}</h3>
+  <div class="dates">${w.d}</div>
+  ${w.live?`<button class="btn" data-open="${w.n}">Open week</button>`
+          :`<div class="opens"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg>Opens ${w.open}</div>`}
+ </article>`).join("");
+
+/* soon cards wiggle when poked */
+document.querySelectorAll(".card.soon").forEach(c=>c.addEventListener("click",()=>{c.classList.remove("wig");void c.offsetWidth;c.classList.add("wig")}));
+
+/* week 1 dialog */
+const dlg=$("#dlg");
+function openWeek(n){
+  const w=WEEKS.find(x=>x.n==n); if(!w||!w.live) return;
+  $("#dh").style.setProperty("--c",w.c);
+  $("#dh .ico svg").innerHTML=`<use href="#ic${w.n}"/>`;
+  $("#dsub").textContent=`Week ${w.n} · ${w.d}`;
+  $("#dtitle").textContent=w.t;
+  const ready=W1.filter(l=>l.q), Q=ready.reduce((a,l)=>a+l.q,0), P=ready.reduce((a,l)=>a+l.p,0);
+  $("#tally").innerHTML=`<span>${ready.length} lectures ready</span><span>${P} points</span><span>${Q} questions</span>`;
+  $("#lecs").innerHTML=W1.map(l=>`
+   <div class="lec ${l.q?"":"wait"}">
+     <div class="no">${l.no}</div>
+     <div><b>${l.t}</b><small>${l.who} · ${l.when}${l.q?` · ${l.p} points`:""}</small></div>
+     ${l.q?`<a class="pill go" href="#set-${l.no}" aria-label="Practice ${l.t}, ${l.q} questions">${l.q} questions</a>`:`<span class="pill no">No deck yet</span>`}
+   </div>`).join("");
+  dlg.showModal();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openWeek(b.dataset.open)});
+$("#dx").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+</script>
+<script src="practice.js"></script>
+</body>
+</html>
