@@ -167,6 +167,9 @@ window.addEventListener("hashchange",route);
 /* always open at the top: stop the browser restoring an old scroll position on reload or back */
 try{history.scrollRestoration="manual"}catch(e){}
 window.addEventListener("pageshow",e=>{if(e.persisted)route()});
+/* a tab reopened on a stale section address (#weeks, #updates...) still opens at the top; practice addresses are kept */
+{const first=location.hash.slice(1); if(first&&!/^(set-(all|\d{3})|practice)$/.test(first)){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}
 route();
 if(!location.hash) window.scrollTo(0,0);
+window.addEventListener("load",()=>{if(!location.hash) window.scrollTo(0,0)});
 })();
