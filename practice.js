@@ -164,5 +164,9 @@ function route(){
   const t=h&&document.getElementById(h); if(t) t.scrollIntoView(); else window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
+/* always open at the top: stop the browser restoring an old scroll position on reload or back */
+try{history.scrollRestoration="manual"}catch(e){}
+window.addEventListener("pageshow",e=>{if(e.persisted)route()});
 route();
+if(!location.hash) window.scrollTo(0,0);
 })();
