@@ -63,6 +63,17 @@ function histHTML(set,fin){
   const rows=shown.map((a,i)=>`<div class="arow${a===last?" now":""}"><span class="an">#${off+i+1}</span><span class="ad">${fmtD(a.t)}</span><span class="abar"><i style="width:${pc(a)}%"></i></span><span class="as">${a.r}/${a.g}</span><span class="ap">${pc(a)}%</span><span class="adl">${i>0?delta(shown[i-1],a):off+i>0?delta(at[off+i-1],a):""}</span></div>`).join("");
   return `<div class="hist"><h3>Your attempts</h3>${head}${rows}${fin?"":`<p class="hnote">This run is not finished yet, so it is not in the list.</p>`}</div>`;
 }
+/* a retake button: one tap if the run is finished (it is kept in the history), two taps if it would throw away an unfinished run */
+function retakeBtn(btn,set,needsConfirm,note){
+  btn.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(needsConfirm&&!btn.dataset.arm){
+      btn.dataset.arm="1"; const was=btn.textContent; btn.textContent=note;
+      setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.textContent=was}},4500); return;
+    }
+    if(location.hash==="#set-"+set) retake(set); else location.hash="#retake-"+set;
+  });
+}
 /* a blank run: the finished one is kept in the history, nothing from the account refills it */
 function retake(set){
   const old=store.get(KEY(set));
@@ -76,10 +87,10 @@ function home(){
   const rows=LECS.map(l=>{
     const st=store.get(KEY(l.no)), rem=Cloud.remoteAns(), n=l.questions.length;
     const done=doneIn(st,rem,l.questions.map(q=>l.no+"."+q.n)), at=attOf(l.no), last=at[at.length-1];
-    return `<button class="set" data-set="${l.no}" data-act="${done>=n?"retake":"go"}" style="--c:${COL[l.no]||"#ffd27f"}">
+    return `<div class="setrow"><button class="set" data-set="${l.no}" data-act="${done>=n?"retake":"go"}" style="--c:${COL[l.no]||"#ffd27f"}">
       <span class="no">${l.no}</span>
       <span><b>${l.title}</b><small>${n} questions${done?` · ${done} done`:""}${last?` · last ${last.r}/${last.g}`:""}</small><span class="bar"><i style="width:${Math.round(done/n*100)}%"></i></span></span>
-      <span class="go">${done&&done<n?"Resume":done?"Retake":"Start"} →</span></button>`}).join("");
+      <span class="go">${done&&done<n?"Resume":done?"Retake":"Start"} →</span></button>${done&&done<n?`<button class="retk" data-rt="${l.no}">Retake from zero</button>`:""}</div>`}).join("");
   const sa=store.get(KEY("all")), remA=Cloud.remoteAns(), dn=doneIn(sa,remA,ALL.map(q=>q.id)), atA=attOf("all"), lastA=atA[atA.length-1];
   stage.innerHTML=`
    <span class="chip">Week 1 · Growth & Nutrition</span>
@@ -88,12 +99,13 @@ function home(){
    <div class="opts-row"><label class="toggle"><input type="checkbox" id="shuf" ${store.get("b33.shuffle")!==false?"checked":""}> Shuffle the questions</label></div>
    ${trackerHTML()}
    <div class="sets">
-     <button class="set all" data-set="all" data-act="${dn>=ALL.length?"retake":"go"}"><span class="no" style="background:#fff">All</span>
+     <div class="setrow"><button class="set all" data-set="all" data-act="${dn>=ALL.length?"retake":"go"}"><span class="no" style="background:#fff">All</span>
        <span><b>Every lecture, mixed</b><small>${ALL.length} questions${dn?` · ${dn} done`:""}${lastA?` · last ${lastA.r}/${lastA.g}`:""}</small><span class="bar"><i style="width:${Math.round(dn/ALL.length*100)}%"></i></span></span>
-       <span class="go">${dn&&dn<ALL.length?"Resume":dn?"Retake":"Start"} →</span></button>
+       <span class="go">${dn&&dn<ALL.length?"Resume":dn?"Retake":"Start"} →</span></button>${dn&&dn<ALL.length?`<button class="retk" data-rt="all">Retake from zero</button>`:""}</div>
      ${rows}
    </div>`;
   stage.querySelectorAll(".set").forEach(b=>b.addEventListener("click",()=>{store.set("b33.shuffle",$("#shuf").checked);location.hash=(b.dataset.act==="retake"?"#retake-":"#set-")+b.dataset.set}));
+  stage.querySelectorAll(".retk").forEach(b=>retakeBtn(b,b.dataset.rt,true,"Tap again: drops the unfinished run"));
 }
 
 function start(set,fresh,only){
@@ -154,8 +166,10 @@ function render(){
      <button class="btn" id="prev" ${S.i===0?"disabled":""}>← Previous</button>
      <button class="btn dark" id="next">${last?(c.d===n?"See my score":"Finish"):"Next →"}</button>
    </div>
-   <p class="hint">Keys: A to ${q.opts[q.opts.length-1][0]} answer · → next · ← previous</p>`;
+   <p class="hint">Keys: A to ${q.opts[q.opts.length-1][0]} answer · → next · ← previous</p>
+   ${c.d?`<p class="hint"><button class="retk" id="rt">Retake from zero</button></p>`:""}`;
   stage.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answer(b.dataset.l)));
+  const rtb=$("#rt"); if(rtb) retakeBtn(rtb,S.set,c.d<n,"Tap again: drops the unfinished run");
   const rv=$("#reveal"); if(rv) rv.addEventListener("click",()=>answer("seen"));
   stage.querySelectorAll(".dot").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.k)));
   $("#prev").addEventListener("click",()=>go(S.i-1));
@@ -198,7 +212,7 @@ function finish(){
     S.ans=keep; S.skip=(S.skip||[]).concat(missed); S.i=0; save(); render(); window.scrollTo({top:0});
   });
   const b=$("#back"); if(b) b.addEventListener("click",()=>{S.i=S.order.indexOf(unans[0]);save();render();window.scrollTo({top:0})});
-  $("#again").addEventListener("click",()=>retake(S.set));
+  retakeBtn($("#again"),S.set,!fin,"Tap again: drops this unfinished run");
 }
 
 /* keyboard */
