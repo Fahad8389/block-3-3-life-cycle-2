@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -286,6 +286,15 @@
     </div>
     <div class="log">
       <article class="note">
+        <span class="v">v0.4 · 26 Dec 2026</span>
+        <h3>Retake and track</h3>
+        <ul>
+          <li>Retake any lecture from zero, as many times as you like</li>
+          <li>Every finished run is saved, so the old score is never lost</li>
+          <li>See your attempts side by side and watch the score climb</li>
+        </ul>
+      </article>
+      <article class="note">
         <span class="v">v0.3 · 25 Dec 2026</span>
         <h3>Accounts and leaderboard</h3>
         <ul>
@@ -358,9 +367,9 @@
   </div>
 </div>
 
-<script src="config.js?v=6"></script>
-<script src="week1.js?v=6"></script>
-<script src="cloud.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="week1.js?v=8"></script>
+<script src="cloud.js?v=8"></script>
 <script>
 /* ---- data: flip live to true the day a week is built ---- */
 const WEEKS=[
@@ -438,7 +447,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if
 $("#dx").addEventListener("click",()=>dlg.close());
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 </script>
-<script src="practice.js?v=6"></script>
-<script src="account.js?v=6"></script>
+<script src="practice.js?v=8"></script>
+<script src="account.js?v=8"></script>
 </body>
 </html>

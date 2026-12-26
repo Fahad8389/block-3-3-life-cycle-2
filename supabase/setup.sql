@@ -28,9 +28,23 @@ create table if not exists public.b33_progress (
 );
 create index if not exists b33_progress_correct_idx on public.b33_progress (first_correct_at) where correct;
 
+-- One row per finished run of a lecture (or of "all"), so a retake never erases the old score.
+-- taken_ms is the time the run finished, from the device; with the set it makes a row unique,
+-- which lets the same history be sent again safely.
+create table if not exists public.b33_attempts (
+  user_id   uuid   not null references public.b33_users(id) on delete cascade,
+  qset      text   not null,
+  taken_ms  bigint not null,
+  right_n   int    not null,
+  graded_n  int    not null,
+  total_n   int    not null,
+  primary key (user_id, qset, taken_ms)
+);
+
 alter table public.b33_users    enable row level security;
 alter table public.b33_progress enable row level security;
-revoke all on public.b33_users, public.b33_progress from anon, authenticated;
+alter table public.b33_attempts enable row level security;
+revoke all on public.b33_users, public.b33_progress, public.b33_attempts from anon, authenticated;
 
 -- ---------------------------------------------------------------- helpers (not callable from the site)
 
@@ -95,7 +109,35 @@ begin
     'name', u.name, 'show', u.show_on_board,
     'score', (select count(*) from public.b33_progress where user_id = uid and correct),
     'rows', coalesce((select jsonb_agg(jsonb_build_object('q', qid, 'pick', pick, 'ok', correct))
-                      from public.b33_progress where user_id = uid), '[]'::jsonb));
+                      from public.b33_progress where user_id = uid), '[]'::jsonb),
+    'attempts', coalesce((select jsonb_agg(jsonb_build_object('s', qset, 't', taken_ms, 'r', right_n, 'g', graded_n, 'n', total_n) order by taken_ms)
+                          from public.b33_attempts where user_id = uid), '[]'::jsonb));
+end $$;
+
+-- Save finished runs: p_rows = [{"s":"004","t":1766700000000,"r":12,"g":18,"n":33}, ...].
+-- Sending the same run twice does nothing. Rows that do not look right are skipped.
+create or replace function public.b33_attempts_save(p_name text, p_code text, p_rows jsonb)
+returns int language plpgsql security definer set search_path = public, extensions as $$
+declare uid uuid := public.b33_auth(p_name, p_code);
+begin
+  if jsonb_typeof(p_rows) = 'array' then
+    insert into public.b33_attempts (user_id, qset, taken_ms, right_n, graded_n, total_n)
+    select uid, x.s, x.t, x.r, x.g, x.n
+    from (
+      select r->>'s' as s,
+             case when r->>'t' ~ '^[0-9]{12,14}$' then (r->>'t')::bigint end as t,
+             case when r->>'r' ~ '^[0-9]{1,4}$' then (r->>'r')::int end as r,
+             case when r->>'g' ~ '^[0-9]{1,4}$' then (r->>'g')::int end as g,
+             case when r->>'n' ~ '^[0-9]{1,4}$' then (r->>'n')::int end as n
+      from jsonb_array_elements(p_rows) r
+      limit 500
+    ) x
+    where x.s ~ '^(all|[0-9]{3})$' and x.t is not null and x.r is not null and x.g is not null and x.n is not null
+      and x.r <= x.g and x.g <= x.n and x.n <= 1000
+      and x.t <= (extract(epoch from now()) * 1000)::bigint + 86400000
+    on conflict (user_id, qset, taken_ms) do nothing;
+  end if;
+  return (select count(*) from public.b33_attempts where user_id = uid);
 end $$;
 
 -- Save answers: p_rows = [{"q":"004.1","pick":"B","ok":true}, ...]. A question once right stays right.
@@ -173,6 +215,7 @@ grant execute on function
   public.b33_signin(text, text, boolean),
   public.b33_load(text, text),
   public.b33_save(text, text, jsonb),
+  public.b33_attempts_save(text, text, jsonb),
   public.b33_set_show(text, text, boolean),
   public.b33_board(text, text, text)
 to anon, authenticated;

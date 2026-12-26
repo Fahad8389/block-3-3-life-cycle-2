@@ -26,28 +26,74 @@ function seed(st){
   return ch;
 }
 
+/* ---------- attempts: every finished run is kept, so a retake never erases the old score ---------- */
+const AKEY="b33.w1.attempts";
+const attAll=()=>{const m=new Map();(store.get(AKEY)||[]).concat(Cloud.remoteAttempts()).forEach(a=>{if(a&&a.s&&a.t)m.set(a.s+"|"+a.t,a)});return [...m.values()].sort((a,b)=>a.t-b.t)};
+const attOf=set=>attAll().filter(a=>a.s===set);
+const pc=a=>a.g?Math.round(a.r/a.g*100):0;
+const fmtD=t=>{const d=new Date(t),same=d.getFullYear()===new Date().getFullYear();return d.toLocaleDateString("en-GB",same?{day:"numeric",month:"short"}:{day:"numeric",month:"short",year:"numeric"})};
+/* change against the run before: in questions when both had the same number graded, otherwise in percentage points */
+const delta=(a,b)=>{if(!a)return "";const same=a.g===b.g,d=same?b.r-a.r:pc(b)-pc(a),u=same?"":"%";return d>0?`<em class="dl up">+${d}${u}</em>`:d<0?`<em class="dl dn">${d}${u}</em>`:`<em class="dl">same</em>`};
+const countsOf=st=>{let r=0,w=0,s=0;st.order.forEach(id=>{const g=grade(byId[id],st.ans[id]);if(g==="r")r++;else if(g==="w")w++;else if(g==="s")s++});return{r,w,s,d:r+w+s}};
+const doneIn=(st,rem,ids)=>ids.filter(id=>(st&&st.ans&&st.ans[id])||(rem[id]&&!(st&&st.skip&&st.skip.includes(id)))).length;
+const complete=st=>!!(st&&Array.isArray(st.order)&&st.order.length&&st.order.every(id=>st.ans[id]));
+/* the moment the last question of a run is answered, the run is written into the history (once) */
+function logRun(st){
+  if(!complete(st)||st.logged) return false;
+  const c=countsOf(st); if(!(c.r+c.w)) return false;
+  const row={s:st.set,t:Date.now(),r:c.r,g:c.r+c.w,n:st.order.length};
+  const all=store.get(AKEY)||[]; all.push(row); store.set(AKEY,all);
+  st.logged=row.t; Cloud.attempt(row); return true;
+}
+function trackerHTML(){
+  const rows=["all"].concat(LECS.map(l=>l.no)).map(set=>{
+    const at=attOf(set); if(!at.length) return "";
+    const last=at[at.length-1], prev=at[at.length-2];
+    const bars=at.slice(-8).map(a=>`<i style="height:${Math.max(10,pc(a))}%" title="${fmtD(a.t)}: ${a.r}/${a.g}"></i>`).join("");
+    return `<div class="trk"><span class="tt"><b>${set==="all"?"Every lecture":set+" · "+LECS.find(l=>l.no===set).title}</b><small>${at.length} attempt${at.length>1?"s":""} · last ${fmtD(last.t)}</small></span>
+      <span class="spark" aria-hidden="true">${bars}</span>
+      <span class="tv"><b>${last.r}/${last.g}</b>${prev?` <small>was ${prev.r}/${prev.g}</small> ${delta(prev,last)}`:""}</span></div>`}).join("");
+  return rows?`<section class="track" aria-label="Your progress over time"><h2 class="trh">Your progress</h2><p class="trs">Each finished run is saved. Retake a lecture later and watch the score move.</p>${rows}</section>`:"";
+}
+function histHTML(set,fin){
+  const at=attOf(set); if(!at.length) return fin?"":`<p class="hnote">This run is not finished yet, so it is not in your history.</p>`;
+  const first=at[0], last=at[at.length-1], best=at.reduce((b,a)=>pc(a)>pc(b)?a:b,at[0]), shown=at.slice(-8), off=at.length-shown.length;
+  const head=at.length===1?`<p class="hsum"><b>First attempt saved.</b> Retake it in a week and see how far you move.</p>`
+    :`<p class="hsum"><b>${first.r}/${first.g}</b> at the start, <b>${last.r}/${last.g}</b> now ${delta(first,last)}. Best so far ${best.r}/${best.g}.</p>`;
+  const rows=shown.map((a,i)=>`<div class="arow${a===last?" now":""}"><span class="an">#${off+i+1}</span><span class="ad">${fmtD(a.t)}</span><span class="abar"><i style="width:${pc(a)}%"></i></span><span class="as">${a.r}/${a.g}</span><span class="ap">${pc(a)}%</span><span class="adl">${i>0?delta(shown[i-1],a):off+i>0?delta(at[off+i-1],a):""}</span></div>`).join("");
+  return `<div class="hist"><h3>Your attempts</h3>${head}${rows}${fin?"":`<p class="hnote">This run is not finished yet, so it is not in the list.</p>`}</div>`;
+}
+/* a blank run: the finished one is kept in the history, nothing from the account refills it */
+function retake(set){
+  const old=store.get(KEY(set));
+  if(old&&Array.isArray(old.order)&&old.order.every(id=>byId[id])) logRun(old);
+  store.del(KEY(set)); start(set,true);
+}
+
 /* ---------- views ---------- */
 function home(){
   S=null; document.title="Practice · Block 3.3";
   const rows=LECS.map(l=>{
-    const st=store.get(KEY(l.no)), rem=Cloud.remoteAns(); const done=l.questions.filter(q=>{const id=l.no+"."+q.n;return (st&&st.ans[id])||rem[id]}).length, n=l.questions.length;
-    return `<button class="set" data-set="${l.no}" style="--c:${COL[l.no]||"#ffd27f"}">
+    const st=store.get(KEY(l.no)), rem=Cloud.remoteAns(), n=l.questions.length;
+    const done=doneIn(st,rem,l.questions.map(q=>l.no+"."+q.n)), at=attOf(l.no), last=at[at.length-1];
+    return `<button class="set" data-set="${l.no}" data-act="${done>=n?"retake":"go"}" style="--c:${COL[l.no]||"#ffd27f"}">
       <span class="no">${l.no}</span>
-      <span><b>${l.title}</b><small>${n} questions${done?` · ${done} done`:""}</small><span class="bar"><i style="width:${Math.round(done/n*100)}%"></i></span></span>
-      <span class="go">${done&&done<n?"Resume":done?"Again":"Start"} →</span></button>`}).join("");
-  const sa=store.get(KEY("all")), remA=Cloud.remoteAns(), dn=ALL.filter(q=>(sa&&sa.ans[q.id])||remA[q.id]).length;
+      <span><b>${l.title}</b><small>${n} questions${done?` · ${done} done`:""}${last?` · last ${last.r}/${last.g}`:""}</small><span class="bar"><i style="width:${Math.round(done/n*100)}%"></i></span></span>
+      <span class="go">${done&&done<n?"Resume":done?"Retake":"Start"} →</span></button>`}).join("");
+  const sa=store.get(KEY("all")), remA=Cloud.remoteAns(), dn=doneIn(sa,remA,ALL.map(q=>q.id)), atA=attOf("all"), lastA=atA[atA.length-1];
   stage.innerHTML=`
    <span class="chip">Week 1 · Growth & Nutrition</span>
    <h1 class="big">Answer cold. Then see why.</h1>
    <p class="lead">Nothing is labelled above a question, so you work out what it is testing yourself. Tap an option and the key and the reasoning open straight away. Your progress stays on this device.</p>
    <div class="opts-row"><label class="toggle"><input type="checkbox" id="shuf" ${store.get("b33.shuffle")!==false?"checked":""}> Shuffle the questions</label></div>
+   ${trackerHTML()}
    <div class="sets">
-     <button class="set all" data-set="all"><span class="no" style="background:#fff">All</span>
-       <span><b>Every lecture, mixed</b><small>${ALL.length} questions${dn?` · ${dn} done`:""}</small><span class="bar"><i style="width:${Math.round(dn/ALL.length*100)}%"></i></span></span>
-       <span class="go">${dn&&dn<ALL.length?"Resume":dn?"Again":"Start"} →</span></button>
+     <button class="set all" data-set="all" data-act="${dn>=ALL.length?"retake":"go"}"><span class="no" style="background:#fff">All</span>
+       <span><b>Every lecture, mixed</b><small>${ALL.length} questions${dn?` · ${dn} done`:""}${lastA?` · last ${lastA.r}/${lastA.g}`:""}</small><span class="bar"><i style="width:${Math.round(dn/ALL.length*100)}%"></i></span></span>
+       <span class="go">${dn&&dn<ALL.length?"Resume":dn?"Retake":"Start"} →</span></button>
      ${rows}
    </div>`;
-  stage.querySelectorAll(".set").forEach(b=>b.addEventListener("click",()=>{store.set("b33.shuffle",$("#shuf").checked);location.hash="#set-"+b.dataset.set}));
+  stage.querySelectorAll(".set").forEach(b=>b.addEventListener("click",()=>{store.set("b33.shuffle",$("#shuf").checked);location.hash=(b.dataset.act==="retake"?"#retake-":"#set-")+b.dataset.set}));
 }
 
 function start(set,fresh,only){
@@ -57,13 +103,14 @@ function start(set,fresh,only){
   if(!st){
     const base=only||pool.map(q=>q.id);
     st={set,order:store.get("b33.shuffle")!==false?shuffle(base):base,ans:{},i:0};
+    if(fresh&&!only) st.skip=base.slice();   // a retake from zero: saved answers must not refill it
   }
   S=st; S.set=set; seed(S); save(); document.title=titleOf(set)+" · Practice";
   S.i=Math.min(S.i||0,S.order.length-1);
   render();
 }
 const save=()=>store.set(KEY(S.set),S);
-const counts=()=>{let r=0,w=0,s=0;S.order.forEach(id=>{const g=grade(byId[id],S.ans[id]);if(g==="r")r++;else if(g==="w")w++;else if(g==="s")s++});return{r,w,s,d:r+w+s}};
+const counts=()=>countsOf(S);
 
 function render(){
   if(!S) return home();
@@ -115,11 +162,12 @@ function render(){
   $("#next").addEventListener("click",()=>last?finish():go(S.i+1));
   const cur=stage.querySelector(".dot.cur"); if(cur&&cur.scrollIntoView&&0) cur.scrollIntoView({block:"nearest"});
 }
-function answer(l){const q=byId[S.order[S.i]]; if(S.ans[q.id]) return; S.ans[q.id]=l; if(S.skip) S.skip=S.skip.filter(x=>x!==q.id); save(); Cloud.record(q.id,l,grade(q,l)==="r"); render(); const r=stage.querySelector(".result"); if(r&&r.scrollIntoView) r.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function answer(l){const q=byId[S.order[S.i]]; if(S.ans[q.id]) return; S.ans[q.id]=l; if(S.skip) S.skip=S.skip.filter(x=>x!==q.id); logRun(S); save(); Cloud.record(q.id,l,grade(q,l)==="r"); render(); const r=stage.querySelector(".result"); if(r&&r.scrollIntoView) r.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function go(k){if(k<0||k>=S.order.length)return;S.i=k;save();render();window.scrollTo({top:0})}
 
 function finish(){
-  const c=counts(), n=S.order.length, graded=c.r+c.w;
+  if(logRun(S)) save();
+  const c=counts(), n=S.order.length, graded=c.r+c.w, fin=c.d===n;
   const missed=S.order.filter(id=>grade(byId[id],S.ans[id])==="w");
   const unans=S.order.filter(id=>!S.ans[id]);
   let by="";
@@ -135,12 +183,14 @@ function finish(){
     <div class="score">${c.r}<span style="font-size:.45em"> / ${graded}</span></div>
     <p style="font-size:20px;margin:8px 0 0"><strong>${pct}%</strong> right. ${msg}</p>
     ${unans.length?`<p>${unans.length} not answered yet.</p>`:""}${by}
+    ${histHTML(S.set,fin)}
     <div class="btns">
       ${missed.length?`<button class="btn dark" id="retry">Retry the ${missed.length} I missed</button>`:""}
       ${unans.length?`<button class="btn" id="back">Back to the unanswered</button>`:""}
-      <button class="btn" id="again">Start over</button>
+      <button class="btn${missed.length||unans.length?"":" dark"}" id="again">Retake from zero</button>
       <a class="btn" href="#practice">Pick another set</a>
-    </div></div>`;
+    </div>
+    <p class="hnote">${fin?"Retake from zero starts a blank run. This score stays in your history.":"Retaking now drops this unfinished run. Only finished runs go into your history."}</p></div>`;
   window.scrollTo({top:0});
   const m=$("#retry"); if(m) m.addEventListener("click",()=>{ // retry set: same pool, only the missed, saved under the same key
     const keep=Object.assign({},S.ans); missed.forEach(id=>delete keep[id]);
@@ -148,7 +198,7 @@ function finish(){
     S.ans=keep; S.skip=(S.skip||[]).concat(missed); S.i=0; save(); render(); window.scrollTo({top:0});
   });
   const b=$("#back"); if(b) b.addEventListener("click",()=>{S.i=S.order.indexOf(unans[0]);save();render();window.scrollTo({top:0})});
-  $("#again").addEventListener("click",()=>{store.del(KEY(S.set));start(S.set,true)});
+  $("#again").addEventListener("click",()=>retake(S.set));
 }
 
 /* keyboard */
@@ -166,6 +216,7 @@ Cloud.collect=function(){const m={};
   [...LECS.map(l=>l.no),"all"].forEach(set=>{const st=store.get(KEY(set)); if(!st||!st.ans) return;
     Object.keys(st.ans).forEach(id=>{const q=byId[id]; if(!q) return; const pk=st.ans[id], ok=grade(q,pk)==="r"; if(!m[id]||(ok&&!m[id].ok)) m[id]={q:id,pick:pk,ok}})});
   return Object.values(m)};
+Cloud.collectAttempts=()=>store.get(AKEY)||[];
 /* signing in or out, or answers arriving from another device: refresh what is on screen */
 Cloud.onChange(t=>{ if(t!=="data"||!window.__routed) return;
   if(S){ if(stage.querySelector(".qcard")){seed(S);save();render()} }
@@ -174,8 +225,9 @@ Cloud.onChange(t=>{ if(t!=="data"||!window.__routed) return;
 /* router: only plain #names, so it works inside the artifact viewer */
 const HOME=$("#homeView"), PRAC=$("#practiceView"), DLG=$("#dlg");
 function route(){
-  const h=location.hash.slice(1), m=h.match(/^set-(all|\d{3})$/);
+  const h=location.hash.slice(1), m=h.match(/^set-(all|\d{3})$/), rt=h.match(/^retake-(all|\d{3})$/);
   if(DLG&&DLG.open) DLG.close();
+  if(rt&&(rt[1]==="all"||LECS.some(l=>l.no===rt[1]))){HOME.hidden=true;PRAC.hidden=false;window.scrollTo(0,0);retake(rt[1]);try{history.replaceState(null,"",location.pathname+location.search+"#set-"+rt[1])}catch(e){}return}
   if(m&&(m[1]==="all"||LECS.some(l=>l.no===m[1]))){HOME.hidden=true;PRAC.hidden=false;window.scrollTo(0,0);return start(m[1],false)}
   if(h==="practice"){HOME.hidden=true;PRAC.hidden=false;window.scrollTo(0,0);return home()}
   S=null;PRAC.hidden=true;HOME.hidden=false;document.title="Block 3.3 \u00b7 Life Cycle 2";

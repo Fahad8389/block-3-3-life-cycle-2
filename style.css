@@ -148,6 +148,7 @@ h1.big{font-size:clamp(34px,6vw,64px);margin:6px 0 10px}
 .set b{display:block;line-height:1.25;font-size:18px}
 .set small{display:block;font-size:14px;opacity:.85}
 .bar{height:12px;border:var(--bw) solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:6px}
+.set .bar{display:block}
 .bar i{display:block;height:100%;width:0;background:var(--mint);border-right:var(--bw) solid var(--ink);transition:width .25s}
 .bar i[style*="width:0%"],.bar i[style*="width: 0%"]{border-right:0}
 .set.all{background:var(--yel)}
@@ -223,6 +224,36 @@ h1.big{font-size:clamp(34px,6vw,64px);margin:6px 0 10px}
 .done td,.done th{padding:6px 8px;border-bottom:2px dashed rgba(26,26,26,.35)}
 .done .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
 .hidden{display:none!important}
+
+/* attempts: history on the results screen, progress card on the practice home */
+.dl{font-style:normal;font-weight:800;font-size:.85em;border:2px solid var(--ink);border-radius:999px;padding:0 8px;background:var(--paper);white-space:nowrap}
+.dl.up{background:var(--mint)}
+.dl.dn{background:var(--coral)}
+.hist{margin:26px auto 0;max-width:560px;text-align:left;background:var(--sky2);border:var(--bw) solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.hist h3{margin:0 0 4px;font:900 22px Fraunces,Georgia,serif}
+.hsum{margin:0 0 10px;font-size:16px}
+.arow{display:grid;grid-template-columns:34px 64px minmax(40px,1fr) 52px 44px 62px;gap:8px;align-items:center;padding:6px 0;border-top:2px dashed rgba(26,26,26,.35);font-size:15px}
+.arow .an{font-weight:800}
+.arow .abar{height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.arow .abar i{display:block;height:100%;background:var(--purp);border-right:2px solid var(--ink)}
+.arow.now .abar i{background:var(--mint)}
+.arow.now{font-weight:800}
+.arow .as{font-weight:800;text-align:right}
+.arow .ap{opacity:.8;text-align:right}
+.arow .adl{text-align:right}
+.hnote{margin:12px 0 0;font-size:14px;opacity:.85}
+.track{margin:0 0 26px;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.trh{margin:0;font:900 26px Fraunces,Georgia,serif}
+.trs{margin:2px 0 10px;font-size:15px;opacity:.85}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:2px dashed rgba(26,26,26,.35)}
+.trk .tt b{display:block;line-height:1.25}
+.trk .tt small{display:block;font-size:13px;opacity:.8}
+.spark{display:flex;align-items:flex-end;gap:4px;height:36px;border-bottom:3px solid var(--ink)}
+.spark i{flex:1;min-width:6px;background:var(--purp);border:2px solid var(--ink);border-bottom:0;border-radius:4px 4px 0 0}
+.spark i:last-child{background:var(--mint)}
+.trk .tv{text-align:right;white-space:nowrap}
+.trk .tv small{opacity:.8}
+@media (max-width:620px){.trk{grid-template-columns:minmax(0,1fr) auto}.trk .spark{grid-column:1;grid-row:2;max-width:140px}.trk .tv{grid-row:1;grid-column:2}.arow{grid-template-columns:30px 56px minmax(30px,1fr) 46px 40px;font-size:14px}.arow .adl{grid-column:2 / -1;text-align:left}}
 @media (max-width:520px){.opt{grid-template-columns:36px minmax(0,1fr) 20px;gap:10px}.opt .l{width:36px;height:36px;font-size:17px}.nav .btn{flex:1}}
 
 /* ---------- account + leaderboard ---------- */
